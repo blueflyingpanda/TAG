@@ -82,6 +82,8 @@ export default function GameHistory({
           pointsRequired: game.points,
           roundTimer: game.round,
           skipPenalty: game.skip_penalty,
+          lastWordUnlimited: game.last_word_unlimited ?? false,
+          lastWordAnyTeam: game.last_word_any_team ?? false,
         },
         currentTeamIndex: game.info.current_team_index || 0,
         currentRound: game.info.current_round || game.round,

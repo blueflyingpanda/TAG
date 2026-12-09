@@ -90,6 +90,10 @@ export interface Translations {
   gs_pointsRequired: (points: number) => string;
   gs_roundTimer: (seconds: number) => string;
   gs_skipPenalty: string;
+  gs_lastWordUnlimited: string;
+  gs_lastWordUnlimitedDesc: string;
+  gs_lastWordAnyTeam: string;
+  gs_lastWordAnyTeamDesc: string;
   gs_back: string;
   gs_startGame: string;
 
@@ -105,6 +109,7 @@ export interface Translations {
   gp_paused: string;
   gp_resume: string;
   gp_shortcutHint: string;
+  gp_lastWordNoLimit: string;
   gp_gameOver: string;
   gp_singleWinner: (name: string) => string;
   gp_multipleWinners: (names: string) => string;
@@ -127,6 +132,9 @@ export interface Translations {
   rr_earned: string;
   rr_skipped: string;
   rr_lastWord: string;
+  rr_lastWordPick: string;
+  rr_lastWordNobody: string;
+  rr_lastWordPoint: (team: string) => string;
   rr_confirm: string;
 
   // GameHistory
@@ -245,6 +253,10 @@ export interface Translations {
   rules_roundTimerDesc: string;
   rules_skipPenalty: string;
   rules_skipPenaltyDesc: string;
+  rules_lastWordUnlimited: string;
+  rules_lastWordUnlimitedDesc: string;
+  rules_lastWordAnyTeam: string;
+  rules_lastWordAnyTeamDesc: string;
   rules_teamsLabel: string;
   rules_teamsDesc: string;
   rules_themeManagement: string;
@@ -370,6 +382,12 @@ export const en: Translations = {
   gs_pointsRequired: (points) => `Points Required: ${points}`,
   gs_roundTimer: (seconds) => `Round Timer: ${seconds}s`,
   gs_skipPenalty: "Skip Penalty",
+  gs_lastWordUnlimited: "Unlimited last word",
+  gs_lastWordUnlimitedDesc:
+    "When time runs out, the current word stays on screen until it is guessed or skipped.",
+  gs_lastWordAnyTeam: "Last word for any team",
+  gs_lastWordAnyTeamDesc:
+    "Players of other teams can guess the last word too. You choose who gets the point.",
   gs_back: "Back",
   gs_startGame: "Start Game",
 
@@ -384,6 +402,7 @@ export const en: Translations = {
   gp_paused: "Paused",
   gp_resume: "▶️ Resume",
   gp_shortcutHint: "Desktop shortcut: ← Skip, → Guessed",
+  gp_lastWordNoLimit: "Last word: no time limit",
   gp_gameOver: "Game Over!",
   gp_singleWinner: (name) => `${name} Wins!`,
   gp_multipleWinners: (names) => `${names} Win!`,
@@ -405,6 +424,9 @@ export const en: Translations = {
   rr_earned: "Earned",
   rr_skipped: "Skipped",
   rr_lastWord: "Last word",
+  rr_lastWordPick: "Who guessed it? Choose the team that gets the point.",
+  rr_lastWordNobody: "Nobody",
+  rr_lastWordPoint: (team) => `${team}: +1`,
   rr_confirm: "Confirm",
 
   gh_backToGames: "← Back to Games",
@@ -520,6 +542,12 @@ export const en: Translations = {
   rules_roundTimerDesc: "Time limit for each round (15-300 seconds, default: 60)",
   rules_skipPenalty: "Skip Penalty",
   rules_skipPenaltyDesc: "Enable/disable point deduction for skipped words",
+  rules_lastWordUnlimited: "Unlimited last word",
+  rules_lastWordUnlimitedDesc:
+    "The last word of a round can be guessed without a time limit",
+  rules_lastWordAnyTeam: "Last word for any team",
+  rules_lastWordAnyTeamDesc:
+    "Any team can guess the last word; the point goes to the team you choose",
   rules_teamsLabel: "Teams",
   rules_teamsDesc: "2-10 teams can play simultaneously",
   rules_themeManagement: "Theme Management",
@@ -644,6 +672,12 @@ export const ru: Translations = {
   gs_pointsRequired: (points) => `Очков для победы: ${points}`,
   gs_roundTimer: (seconds) => `Таймер: ${seconds}с`,
   gs_skipPenalty: "Штраф за пропуск",
+  gs_lastWordUnlimited: "Последнее слово без ограничения по времени",
+  gs_lastWordUnlimitedDesc:
+    "Когда время вышло, текущее слово остаётся на экране, пока его не угадают или не пропустят.",
+  gs_lastWordAnyTeam: "Последнее слово для всех команд",
+  gs_lastWordAnyTeamDesc:
+    "Последнее слово могут угадывать игроки других команд. Вы выбираете, кому засчитать балл.",
   gs_back: "Назад",
   gs_startGame: "Начать игру",
 
@@ -658,6 +692,7 @@ export const ru: Translations = {
   gp_paused: "Пауза",
   gp_resume: "▶️ Продолжить",
   gp_shortcutHint: "Горячие клавиши: ← Пропустить, → Угадано",
+  gp_lastWordNoLimit: "Последнее слово: время не ограничено",
   gp_gameOver: "Игра окончена!",
   gp_singleWinner: (name) => `Победитель: ${name}`,
   gp_multipleWinners: (names) => `Победители: ${names}`,
@@ -679,6 +714,9 @@ export const ru: Translations = {
   rr_earned: "Заработано",
   rr_skipped: "Пропущено",
   rr_lastWord: "Последнее слово",
+  rr_lastWordPick: "Кто угадал? Выберите команду, которой засчитать балл.",
+  rr_lastWordNobody: "Никто",
+  rr_lastWordPoint: (team) => `${team}: +1`,
   rr_confirm: "Подтвердить",
 
   gh_backToGames: "← К играм",
@@ -794,6 +832,12 @@ export const ru: Translations = {
   rules_roundTimerDesc: "Лимит времени на раунд (15–300 секунд, по умолчанию: 60)",
   rules_skipPenalty: "Штраф за пропуск",
   rules_skipPenaltyDesc: "Включить/отключить вычет очков за пропущенные слова",
+  rules_lastWordUnlimited: "Последнее слово без ограничения времени",
+  rules_lastWordUnlimitedDesc:
+    "Последнее слово раунда можно отгадывать сколько угодно времени",
+  rules_lastWordAnyTeam: "Последнее слово для всех команд",
+  rules_lastWordAnyTeamDesc:
+    "Последнее слово может угадать любая команда; балл получает выбранная вами команда",
   rules_teamsLabel: "Команды",
   rules_teamsDesc: "Одновременно могут играть 2–10 команд",
   rules_themeManagement: "Управление темами",

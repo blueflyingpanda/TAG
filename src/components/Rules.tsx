@@ -52,6 +52,14 @@ export default function Rules() {
               <p className="text-sm text-text/70">{t.rules_skipPenaltyDesc}</p>
             </div>
             <div>
+              <h3 className="mb-2 font-semibold text-text">{t.rules_lastWordUnlimited}</h3>
+              <p className="text-sm text-text/70">{t.rules_lastWordUnlimitedDesc}</p>
+            </div>
+            <div>
+              <h3 className="mb-2 font-semibold text-text">{t.rules_lastWordAnyTeam}</h3>
+              <p className="text-sm text-text/70">{t.rules_lastWordAnyTeamDesc}</p>
+            </div>
+            <div>
               <h3 className="mb-2 font-semibold text-text">{t.rules_teamsLabel}</h3>
               <p className="text-sm text-text/70">{t.rules_teamsDesc}</p>
             </div>

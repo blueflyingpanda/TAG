@@ -88,6 +88,10 @@ export interface GameSettings {
   pointsRequired: number; // 10-100
   roundTimer: number; // 15-120, step 15
   skipPenalty: boolean;
+  /** The last word of a round can be guessed without a time limit */
+  lastWordUnlimited: boolean;
+  /** The last word can be guessed by players of any team */
+  lastWordAnyTeam: boolean;
 }
 
 export interface GameState {
@@ -129,6 +133,8 @@ export interface GameListItem {
   points: number;
   round: number;
   skip_penalty: boolean;
+  last_word_unlimited?: boolean;
+  last_word_any_team?: boolean;
   theme: {
     name: string;
     language: string;
@@ -146,6 +152,8 @@ export interface GameDetailsResponse {
   points: number;
   round: number;
   skip_penalty: boolean;
+  last_word_unlimited?: boolean;
+  last_word_any_team?: boolean;
   info: {
     teams: {
       name: string;
@@ -167,6 +175,8 @@ export interface GameCreatePayload {
   points: number;
   round: number;
   skip_penalty: boolean;
+  last_word_unlimited: boolean;
+  last_word_any_team: boolean;
   info: {
     teams: {
       name: string;
