@@ -1,3 +1,4 @@
+import WordFileImport from "./WordFileImport";
 import { useState } from "react";
 import { useLocale } from "../contexts/LocaleContext";
 import type { Theme, User } from "../types";
@@ -268,6 +269,7 @@ export default function CreateTheme({ user: _user, onBack, onThemeCreated }: Cre
 
         <div>
           <label className="mb-2 block font-semibold text-text">{t.ct_wordsLabel}</label>
+          <WordFileImport existing={words} onImport={imported => setWords(current => [...current.filter(w => w.text.trim()), ...imported])} />
           <div className="mb-2">
             <button
               type="button"
