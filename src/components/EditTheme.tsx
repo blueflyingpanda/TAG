@@ -1,3 +1,4 @@
+import WordFileImport from "./WordFileImport";
 import { useEffect, useState } from "react";
 import { useLocale } from "../contexts/LocaleContext";
 import type { Theme, User } from "../types";
@@ -263,6 +264,7 @@ export default function EditTheme({ user: _user, themeId, onBack, onSaved }: Edi
         <div>
           <label className="mb-1 block font-semibold text-text">{t.et_addWordsLabel}</label>
           <p className="mb-3 text-sm text-text/60">{t.et_addWordsHint}</p>
+          <WordFileImport existing={[...newWords, ...Object.keys(theme.description.words).map(text => ({ text, difficulty: 1 }))]} onImport={imported => setNewWords(current => [...current.filter(w => w.text.trim()), ...imported])} />
           <div className="space-y-2">
             {newWords.map((word, i) => (
               <div key={i} className="flex flex-col gap-2 sm:flex-row sm:items-center">
