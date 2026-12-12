@@ -20,11 +20,7 @@ import { GamePlayCardStack } from "./GamePlayCardStack";
 interface GamePlayProps {
   gameState: GameState;
   setGameState: (state: GameState) => void;
-  onRoundEnd: (
-    results: { word: string; guessed: boolean }[],
-    lastWord?: string,
-    lastWordGuessed?: boolean,
-  ) => void;
+  onRoundEnd: (results: { word: string; guessed: boolean }[], lastWord?: string) => void;
   onGameEnd: () => void;
 }
 
@@ -45,9 +41,6 @@ export default function GamePlay({
     null,
   );
   const [roundPausedOnce, setRoundPausedOnce] = useState(false);
-  // Time is up, but the last word stays on screen until it is guessed or skipped
-  const [overtime, setOvertime] = useState(false);
-  const overtimeRef = useRef(false);
   const timerIntervalRef = useRef<number | null>(null);
   const roundResultsRef = useRef<{ word: string; guessed: boolean }[]>([]);
   const roundEndingRef = useRef(false);
@@ -107,8 +100,6 @@ export default function GamePlay({
     roundResultsRef.current = [];
     setCheatingDetected(false);
     setRoundPausedOnce(false); // Reset pause tracking for new round
-    overtimeRef.current = false;
-    setOvertime(false);
     roundStartTimeRef.current = Date.now();
 
     setGameState({
@@ -120,10 +111,8 @@ export default function GamePlay({
     });
   };
 
-  const endRound = (timedOut = false, lastWordGuessed?: boolean) => {
+  const endRound = (timedOut = false) => {
     roundEndingRef.current = true;
-    overtimeRef.current = false;
-    setOvertime(false);
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
     }
@@ -151,30 +140,12 @@ export default function GamePlay({
     // Get the latest results - don't count the last word if timer ended
     setTimeout(() => {
       setRoundResults(roundEndResults);
-      onRoundEnd(roundEndResults, timedOutLastWord, lastWordGuessed);
+      onRoundEnd(roundEndResults, timedOutLastWord);
     }, 100);
   };
 
   const endRoundRef = useRef(endRound);
   endRoundRef.current = endRound;
-
-  // Called by the timer when the time is up
-  const handleTimeUp = () => {
-    if (overtimeRef.current) return;
-    if (gameState.settings.lastWordUnlimited && currentWord && !cheatingDetected) {
-      // Let a card that is still flying away finish first; the next tick tries again
-      if (isCardExiting) return;
-      if (timerIntervalRef.current) {
-        clearInterval(timerIntervalRef.current);
-      }
-      overtimeRef.current = true;
-      setOvertime(true);
-      return;
-    }
-    endRound(true);
-  };
-  const handleTimeUpRef = useRef(handleTimeUp);
-  handleTimeUpRef.current = handleTimeUp;
 
   useEffect(() => {
     if (
@@ -195,7 +166,7 @@ export default function GamePlay({
         setCurrentTime(time);
 
         if (time <= 0) {
-          handleTimeUpRef.current();
+          endRoundRef.current(true);
         }
       };
 
@@ -300,17 +271,6 @@ export default function GamePlay({
     setIsCardExiting(true);
     setCardExitX(guessed ? 250 : -250);
 
-    if (overtime) {
-      // Last word of the round: let the card leave, then open the results list
-      window.setTimeout(() => {
-        if (roundEndingRef.current) return;
-        setIsCardExiting(false);
-        setCardExitX(0);
-        endRound(true, guessed);
-      }, CARD_ADVANCE_MS);
-      return;
-    }
-
     window.setTimeout(() => {
       if (roundEndingRef.current) return;
       const newResults = [...roundResults, { word: currentWord, guessed }];
@@ -391,7 +351,6 @@ export default function GamePlay({
     currentWord,
     roundResults,
     roundWords,
-    overtime,
   ]);
 
   // Check for winners: either reached target score or no words left
@@ -420,7 +379,6 @@ export default function GamePlay({
 
   const backWord =
     !roundEndingRef.current &&
-    !overtime &&
     gameState.isRoundActive &&
     !gameState.isPaused &&
     gameState.currentWordIndex + 1 < roundWords.length
@@ -638,21 +596,15 @@ export default function GamePlay({
             </div>
 
             <div className="flex justify-center">
-              {overtime ? (
-                <p className="py-2.5 text-center text-sm font-semibold text-text/70 md:py-3 md:text-base">
-                  {t.gp_lastWordNoLimit}
-                </p>
-              ) : (
-                <Button
-                  type="button"
-                  variant="muted"
-                  disabled={cheatingDetected || roundPausedOnce}
-                  onClick={stopRound}
-                  className="!w-auto !px-5 !py-2.5 text-sm md:!py-3 md:text-base"
-                >
-                  ⏸️ {roundPausedOnce ? t.gp_paused : t.gp_pause}
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="muted"
+                disabled={cheatingDetected || roundPausedOnce}
+                onClick={stopRound}
+                className="!w-auto !px-5 !py-2.5 text-sm md:!py-3 md:text-base"
+              >
+                ⏸️ {roundPausedOnce ? t.gp_paused : t.gp_pause}
+              </Button>
             </div>
             <p className="mt-2 text-center text-xs text-text/50 hidden md:block">
               {t.gp_shortcutHint}

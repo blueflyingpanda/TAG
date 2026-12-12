@@ -132,8 +132,6 @@ function App() {
     storage.getGameState(),
   );
   const [roundLastWord, setRoundLastWord] = useState<string | null>(null);
-  // The last word was already guessed during the unlimited overtime
-  const [roundLastWordGuessed, setRoundLastWordGuessed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -397,8 +395,6 @@ function App() {
       points: settings.pointsRequired,
       round: settings.roundTimer,
       skip_penalty: settings.skipPenalty,
-      last_word_unlimited: !!settings.lastWordUnlimited,
-      last_word_any_team: !!settings.lastWordAnyTeam,
       info: {
         teams: settings.selectedTeams.map((team) => ({
           name: team,
@@ -427,18 +423,12 @@ function App() {
       roundTimer: Math.max(settings.roundTimer, 15),
       difficulty: Math.max(1, Math.min(settings.difficulty, 5)),
       skipPenalty: !!settings.skipPenalty,
-      lastWordUnlimited: !!settings.lastWordUnlimited,
-      lastWordAnyTeam: !!settings.lastWordAnyTeam,
     };
     setGameState(initializeGameState(safeSettings));
     go("game-play");
   };
 
-  const handleRoundEnd = (
-    results: { word: string; guessed: boolean }[],
-    lastWord?: string,
-    lastWordGuessed = false,
-  ) => {
+  const handleRoundEnd = (results: { word: string; guessed: boolean }[], lastWord?: string) => {
     if (!gameState) return;
     // Ignore late or duplicate end signals if the game already has a winner
     // (for example a pending timeout firing after the round was already
@@ -474,7 +464,6 @@ function App() {
     // The winner check must run only after the team confirms in
     // `handleRoundResultsConfirm`.
     setRoundLastWord(lastWord ?? null);
-    setRoundLastWordGuessed(lastWord ? lastWordGuessed : false);
     setGameState({ ...gameState, roundResults: results });
     go("round-results");
   };
@@ -499,21 +488,16 @@ function App() {
       }
     });
 
-    // Last word: +1 for the chosen team if guessed, no penalty and not tracked if not guessed.
-    // Without the "any team" option only the playing team can get the point.
+    // Last word: +1 for the team chosen on the results screen (any team), none if nobody guessed.
+    // No penalty, and an unguessed word is not tracked.
     const resultsForAPI = [...finalResults];
     const lastWordScorer =
-      lastWordTeam !== null &&
-      lastWordTeam in updatedState.teamScores &&
-      (gameState.settings.lastWordAnyTeam || lastWordTeam === currentTeam)
-        ? lastWordTeam
-        : null;
+      lastWordTeam !== null && lastWordTeam in updatedState.teamScores ? lastWordTeam : null;
     if (lastWordScorer && roundLastWord) {
       updatedState.wordsUsed.push(roundLastWord);
       resultsForAPI.push({ word: roundLastWord, guessed: true });
     }
     setRoundLastWord(null);
-    setRoundLastWordGuessed(false);
 
     updatedState.teamScores[currentTeam] += scoreChange;
     if (lastWordScorer && roundLastWord) {
@@ -881,8 +865,6 @@ function App() {
                   ] ?? 0
                 }
                 lastWord={roundLastWord ?? undefined}
-                lastWordInitialGuessed={roundLastWordGuessed}
-                lastWordAnyTeam={Boolean(gameState.settings.lastWordAnyTeam)}
                 teams={gameState.settings.selectedTeams.map((name, i) => ({
                   name,
                   color: teamColor(i),

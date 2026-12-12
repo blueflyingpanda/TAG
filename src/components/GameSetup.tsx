@@ -22,8 +22,6 @@ export default function GameSetup({
   const [pointsRequired, setPointsRequired] = useState(50);
   const [roundTimer, setRoundTimer] = useState(60);
   const [skipPenalty, setSkipPenalty] = useState(true);
-  const [lastWordUnlimited, setLastWordUnlimited] = useState(false);
-  const [lastWordAnyTeam, setLastWordAnyTeam] = useState(false);
 
   const toggleTeam = (team: string) => {
     if (selectedTeams.includes(team)) {
@@ -39,16 +37,7 @@ export default function GameSetup({
 
   const handleStart = () => {
     if (selectedTeams.length < 2) return;
-    onStart({
-      theme,
-      selectedTeams,
-      difficulty,
-      pointsRequired,
-      roundTimer,
-      skipPenalty,
-      lastWordUnlimited,
-      lastWordAnyTeam,
-    });
+    onStart({ theme, selectedTeams, difficulty, pointsRequired, roundTimer, skipPenalty });
   };
 
   return (
@@ -145,32 +134,6 @@ export default function GameSetup({
             />
             {t.gs_skipPenalty}
           </label>
-        </div>
-
-        <div>
-          <label className="flex items-center gap-3 font-semibold text-text">
-            <input
-              type="checkbox"
-              checked={lastWordUnlimited}
-              onChange={(e) => setLastWordUnlimited(e.target.checked)}
-              className="h-5 w-5 accent-success"
-            />
-            {t.gs_lastWordUnlimited}
-          </label>
-          <p className="mt-1 pl-8 text-sm text-text/60">{t.gs_lastWordUnlimitedDesc}</p>
-        </div>
-
-        <div>
-          <label className="flex items-center gap-3 font-semibold text-text">
-            <input
-              type="checkbox"
-              checked={lastWordAnyTeam}
-              onChange={(e) => setLastWordAnyTeam(e.target.checked)}
-              className="h-5 w-5 accent-success"
-            />
-            {t.gs_lastWordAnyTeam}
-          </label>
-          <p className="mt-1 pl-8 text-sm text-text/60">{t.gs_lastWordAnyTeamDesc}</p>
         </div>
 
         <div className="pt-4">

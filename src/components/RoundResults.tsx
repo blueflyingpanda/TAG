@@ -14,10 +14,6 @@ interface RoundResultsProps {
   teamColor?: string;
   currentScore?: number;
   lastWord?: string;
-  /** The last word was already guessed in the overtime (it is preselected) */
-  lastWordInitialGuessed?: boolean;
-  /** Players of any team may guess the last word: show a team picker */
-  lastWordAnyTeam?: boolean;
   teams?: { name: string; color: string }[];
 }
 
@@ -29,16 +25,12 @@ export default function RoundResults({
   teamColor,
   currentScore = 0,
   lastWord,
-  lastWordInitialGuessed = false,
-  lastWordAnyTeam = false,
   teams = [],
 }: RoundResultsProps) {
   const { t } = useLocale();
   const [finalResults, setFinalResults] = useState(results);
   // Team that gets the point for the last word (null = nobody)
-  const [lastWordTeam, setLastWordTeam] = useState<string | null>(
-    lastWordInitialGuessed && teamName ? teamName : null,
-  );
+  const [lastWordTeam, setLastWordTeam] = useState<string | null>(null);
 
   useEffect(() => {
     setFinalResults(results);
@@ -165,7 +157,7 @@ export default function RoundResults({
           {lastWord && (
             <div className="mt-6">
               <p className="mb-2 text-sm text-text/50">{t.rr_lastWord}</p>
-              {lastWordAnyTeam && teams.length > 0 ? (
+              {teams.length > 0 && (
                 <div
                   className={`rounded-game p-4 ${
                     lastWordTeam !== null
@@ -207,23 +199,6 @@ export default function RoundResults({
                     ))}
                   </div>
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLastWordTeam((prev) => (prev !== null ? null : (teamName ?? null)))
-                  }
-                  className={`w-full rounded-game p-4 text-left transition hover:opacity-90 ${
-                    lastWordTeam !== null
-                      ? "border border-success/30 bg-success/15 text-text"
-                      : "border border-text/10 bg-text/5 text-text/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{lastWord}</span>
-                    <span className="text-2xl">{lastWordTeam !== null ? "✅" : "❓"}</span>
-                  </div>
-                </button>
               )}
             </div>
           )}
