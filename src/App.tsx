@@ -78,13 +78,31 @@ function readHistoryState(): HistoryState | null {
   return state && typeof state.screen === "string" ? state : null;
 }
 
+function restoreSavedGameState(): GameState | null {
+  const saved = storage.getGameState();
+  if (!saved) return null;
+  if (checkWinCondition(saved).length > 0) {
+    storage.clearGameState();
+    return null;
+  }
+  if (saved.isRoundActive || saved.isPaused) {
+    return {
+      ...saved,
+      isRoundActive: false,
+      isPaused: false,
+      roundStartTime: null,
+      roundEndTime: null,
+      currentWordIndex: 0,
+    };
+  }
+  return saved;
+}
+
 function App() {
   const { theme, toggle: toggleTheme } = useTheme();
   const { t, locale, setLocale } = useLocale();
   const initialUser = storage.getUser();
   const [screen, setScreen] = useState<AppScreen>(() => {
-    const savedState = storage.getGameState();
-    if (savedState) return "game-play";
     if (getDeepLinkThemeId()) return "theme-details";
     return "theme-selection";
   });
@@ -129,7 +147,7 @@ function App() {
     else fallback();
   };
   const [gameState, setGameState] = useState<GameState | null>(() =>
-    storage.getGameState(),
+    restoreSavedGameState(),
   );
   const [roundLastWord, setRoundLastWord] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -189,7 +207,8 @@ function App() {
   };
 
   useEffect(() => {
-    if (!readHistoryState()) {
+    const existingHistory = readHistoryState();
+    if (!existingHistory || existingHistory.screen !== screenRef.current) {
       window.history.replaceState(
         { screen: screenRef.current, themeId: selectedThemeIdRef.current, idx: 0 },
         "",

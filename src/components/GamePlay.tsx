@@ -149,9 +149,27 @@ export default function GamePlay({
 
   useEffect(() => {
     if (
+      (gameState.isRoundActive || gameState.isPaused) &&
+      roundWords.length === 0 &&
+      !roundEndingRef.current
+    ) {
+      setGameState({
+        ...gameState,
+        isRoundActive: false,
+        isPaused: false,
+        roundStartTime: null,
+        roundEndTime: null,
+        currentWordIndex: 0,
+      });
+    }
+  }, [gameState, roundWords.length, setGameState]);
+
+  useEffect(() => {
+    if (
       gameState.isRoundActive &&
       gameState.roundStartTime !== null &&
-      !gameState.isPaused
+      !gameState.isPaused &&
+      roundWords.length > 0
     ) {
       const startTime = gameState.roundStartTime;
       const roundTimer = gameState.settings.roundTimer;
@@ -186,6 +204,7 @@ export default function GamePlay({
     gameState.roundStartTime,
     gameState.isPaused,
     gameState.settings.roundTimer,
+    roundWords.length,
   ]);
 
   const stopRound = () => {
@@ -440,7 +459,7 @@ export default function GamePlay({
     );
   }
 
-  if (!gameState.isRoundActive && !roundEndingRef.current) {
+  if ((!gameState.isRoundActive || roundWords.length === 0) && !roundEndingRef.current) {
     return (
       <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-transparent p-4">
         <motion.div
