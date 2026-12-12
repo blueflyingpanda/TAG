@@ -4,15 +4,17 @@ import { useLocale } from "../contexts/LocaleContext";
 
 interface RoundResultsProps {
   results: { word: string; guessed: boolean }[];
+  /** lastWordTeam: name of the team that gets the point for the last word, or null */
   onConfirm: (
     results: { word: string; guessed: boolean }[],
-    lastWordGuessed: boolean | null,
+    lastWordTeam: string | null,
   ) => void;
   skipPenalty?: boolean;
   teamName?: string;
   teamColor?: string;
   currentScore?: number;
   lastWord?: string;
+  teams?: { name: string; color: string }[];
 }
 
 export default function RoundResults({
@@ -23,10 +25,12 @@ export default function RoundResults({
   teamColor,
   currentScore = 0,
   lastWord,
+  teams = [],
 }: RoundResultsProps) {
   const { t } = useLocale();
   const [finalResults, setFinalResults] = useState(results);
-  const [lastWordGuessed, setLastWordGuessed] = useState<boolean | null>(null);
+  // Team that gets the point for the last word (null = nobody)
+  const [lastWordTeam, setLastWordTeam] = useState<string | null>(null);
 
   useEffect(() => {
     setFinalResults(results);
@@ -40,8 +44,11 @@ export default function RoundResults({
 
   const baseGuessed = finalResults.filter((r) => r.guessed).length;
   const skippedCount = finalResults.length - baseGuessed;
-  const guessedCount = baseGuessed + (lastWordGuessed ? 1 : 0);
-  const earned = (skipPenalty ? baseGuessed - skippedCount : baseGuessed) + (lastWordGuessed ? 1 : 0);
+  const lastWordForCurrentTeam = lastWordTeam !== null && lastWordTeam === teamName;
+  const lastWordForOtherTeam = lastWordTeam !== null && !lastWordForCurrentTeam;
+  const guessedCount = baseGuessed + (lastWordTeam !== null ? 1 : 0);
+  const earned =
+    (skipPenalty ? baseGuessed - skippedCount : baseGuessed) + (lastWordForCurrentTeam ? 1 : 0);
   const [pulse, setPulse] = useState(false);
 
   useEffect(() => {
@@ -70,7 +77,7 @@ export default function RoundResults({
           )}
           <h1 className="mb-2 text-center text-3xl font-bold text-text">{t.rr_title}</h1>
           <p className="mb-6 text-center text-text/60">{t.rr_hint}</p>
-          {results.length === 0 && (
+          {results.length === 0 && !lastWord && (
             <p className="mb-6 text-center text-text/60">{t.rr_noWords}</p>
           )}
 
@@ -121,6 +128,11 @@ export default function RoundResults({
               </span>
             </p>
           )}
+          {lastWordForOtherTeam && lastWordTeam && (
+            <p className="-mt-4 mb-6 text-center text-sm font-semibold text-text/70">
+              {t.rr_lastWordPoint(lastWordTeam)}
+            </p>
+          )}
 
           <div className="space-y-2">
             {finalResults.map((result, index) => (
@@ -145,20 +157,49 @@ export default function RoundResults({
           {lastWord && (
             <div className="mt-6">
               <p className="mb-2 text-sm text-text/50">{t.rr_lastWord}</p>
-              <button
-                type="button"
-                onClick={() => setLastWordGuessed((prev) => (prev ? null : true))}
-                className={`w-full rounded-game p-4 text-left transition hover:opacity-90 ${
-                  lastWordGuessed
-                    ? "border border-success/30 bg-success/15 text-text"
-                    : "border border-text/10 bg-text/5 text-text/60"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">{lastWord}</span>
-                  <span className="text-2xl">{lastWordGuessed ? "✅" : "❓"}</span>
+              {teams.length > 0 && (
+                <div
+                  className={`rounded-game p-4 ${
+                    lastWordTeam !== null
+                      ? "border border-success/30 bg-success/15 text-text"
+                      : "border border-text/10 bg-text/5 text-text/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold">{lastWord}</span>
+                    <span className="text-2xl">{lastWordTeam !== null ? "✅" : "❓"}</span>
+                  </div>
+                  <p className="mb-2 mt-3 text-sm text-text/60">{t.rr_lastWordPick}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setLastWordTeam(null)}
+                      className={`rounded-game border px-3 py-2 text-sm font-semibold transition hover:opacity-90 ${
+                        lastWordTeam === null
+                          ? "border-text/40 bg-text/15 text-text"
+                          : "border-text/15 bg-transparent text-text/70"
+                      }`}
+                    >
+                      {t.rr_lastWordNobody}
+                    </button>
+                    {teams.map((team) => (
+                      <button
+                        key={team.name}
+                        type="button"
+                        onClick={() => setLastWordTeam(team.name)}
+                        className="max-w-full truncate rounded-game border px-3 py-2 text-sm font-semibold transition hover:opacity-90"
+                        style={
+                          lastWordTeam === team.name
+                            ? { backgroundColor: team.color, borderColor: team.color, color: "#fff" }
+                            : { borderColor: team.color, color: team.color }
+                        }
+                      >
+                        {team.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </button>
+              )}
             </div>
           )}
         </div>
@@ -167,7 +208,7 @@ export default function RoundResults({
       <div className="pointer-events-none fixed bottom-4 left-0 right-0 flex justify-center">
         <button
           type="button"
-          onClick={() => onConfirm(finalResults, lastWordGuessed)}
+          onClick={() => onConfirm(finalResults, lastWordTeam)}
           className="pointer-events-auto rounded-game bg-success px-6 py-3 font-semibold text-white shadow-sm transition hover:opacity-90"
         >
           {t.rr_confirm}

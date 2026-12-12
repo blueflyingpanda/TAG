@@ -127,6 +127,9 @@ export interface Translations {
   rr_earned: string;
   rr_skipped: string;
   rr_lastWord: string;
+  rr_lastWordPick: string;
+  rr_lastWordNobody: string;
+  rr_lastWordPoint: (team: string) => string;
   rr_confirm: string;
 
   // GameHistory
@@ -405,6 +408,9 @@ export const en: Translations = {
   rr_earned: "Earned",
   rr_skipped: "Skipped",
   rr_lastWord: "Last word",
+  rr_lastWordPick: "Who guessed it? Choose the team that gets the point.",
+  rr_lastWordNobody: "Nobody",
+  rr_lastWordPoint: (team) => `${team}: +1`,
   rr_confirm: "Confirm",
 
   gh_backToGames: "← Back to Games",
@@ -679,6 +685,9 @@ export const ru: Translations = {
   rr_earned: "Заработано",
   rr_skipped: "Пропущено",
   rr_lastWord: "Последнее слово",
+  rr_lastWordPick: "Кто угадал? Выберите команду, которой засчитать балл.",
+  rr_lastWordNobody: "Никто",
+  rr_lastWordPoint: (team) => `${team}: +1`,
   rr_confirm: "Подтвердить",
 
   gh_backToGames: "← К играм",

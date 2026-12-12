@@ -489,7 +489,7 @@ function App() {
 
   const handleRoundResultsConfirm = (
     finalResults: { word: string; guessed: boolean }[],
-    lastWordGuessed: boolean | null,
+    lastWordTeam: string | null,
   ) => {
     if (!gameState) return;
 
@@ -507,16 +507,21 @@ function App() {
       }
     });
 
-    // Last word: +1 if guessed, no penalty and not tracked if not guessed
+    // Last word: +1 for the team chosen on the results screen (any team), none if nobody guessed.
+    // No penalty, and an unguessed word is not tracked.
     const resultsForAPI = [...finalResults];
-    if (lastWordGuessed && roundLastWord) {
-      scoreChange += 1;
+    const lastWordScorer =
+      lastWordTeam !== null && lastWordTeam in updatedState.teamScores ? lastWordTeam : null;
+    if (lastWordScorer && roundLastWord) {
       updatedState.wordsUsed.push(roundLastWord);
       resultsForAPI.push({ word: roundLastWord, guessed: true });
     }
     setRoundLastWord(null);
 
     updatedState.teamScores[currentTeam] += scoreChange;
+    if (lastWordScorer && roundLastWord) {
+      updatedState.teamScores[lastWordScorer] += 1;
+    }
     updatedState.wordsUsed.push(...finalResults.map((r) => r.word));
 
     // Check if win condition is reached after updating score
@@ -879,6 +884,10 @@ function App() {
                   ] ?? 0
                 }
                 lastWord={roundLastWord ?? undefined}
+                teams={gameState.settings.selectedTeams.map((name, i) => ({
+                  name,
+                  color: teamColor(i),
+                }))}
                 onConfirm={handleRoundResultsConfirm}
               />
             )}
